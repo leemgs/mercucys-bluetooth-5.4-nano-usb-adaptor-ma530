@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: YOUR REAL NAME <you@example.com>
+Date: Sat, 5 Sep 2026 08:19:59 +0000
+Subject: [PATCH] Bluetooth: btusb: Add support for Mercusys MA530
+
+The Mercusys MA530 Bluetooth adapter (2c4e:0115) uses a Realtek
+RTL8761BU controller. Without a device-table entry it does not enter
+the Realtek firmware setup path, and discovery finds no devices.
+
+Add the device with the REALTEK and WIDEBAND_SPEECH flags. This makes
+btusb load rtl_bt/rtl8761bu_fw.bin and restores discovery.
+
+Tested on Mercusys MA530 with Ubuntu 24.04.
+
+Signed-off-by: YOUR REAL NAME <you@example.com>
+---
+ drivers/bluetooth/btusb.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/bluetooth/btusb.c b/drivers/bluetooth/btusb.c
+index 5c535f3..deafc88 100644
+--- a/drivers/bluetooth/btusb.c
++++ b/drivers/bluetooth/btusb.c
+@@ -786,6 +786,8 @@ static const struct usb_device_id quirks_table[] = {
+ 	{ USB_DEVICE(0x2ff8, 0xb011), .driver_info = BTUSB_REALTEK },
+ 
+ 	/* Additional Realtek 8761BUV Bluetooth devices */
++	{ USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK |
++						     BTUSB_WIDEBAND_SPEECH },
+ 	{ USB_DEVICE(0x2357, 0x0604), .driver_info = BTUSB_REALTEK |
+ 						     BTUSB_WIDEBAND_SPEECH },
+ 	{ USB_DEVICE(0x0b05, 0x190e), .driver_info = BTUSB_REALTEK |

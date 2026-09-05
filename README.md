@@ -15,6 +15,17 @@
 GitHub Pull Request는 일반적인 Linux 커널 패치 접수 방법이 아니며, 담당자와
 메일링 리스트에 **plain-text 이메일 패치**로 제출합니다.
 
+## 현재 upstream 상태와 제공 패치
+
+**중요:** Linux `v7.2` 및 질문에서 지정한 `v7.3-rc1`의 `btusb.c`에는
+`2c4e:0115` 항목이 이미 포함되어 있습니다. 따라서 이 변경을 최신 mainline에
+중복 제출하지 마십시오.
+
+이 저장소의 [`patches/`](patches/) 디렉터리는 요청된 패치 파일을 보관합니다.
+현재 제공하는 패치는 항목이 없었던 Linux `v7.0`을 기준으로 생성한 이전
+커널용 참고/백포트 패치입니다. 적용 대상, 자리표시자 교체 및 주의사항은
+[`patches/README.md`](patches/README.md)를 먼저 확인하십시오.
+
 ## 1. 제출 전에 준비할 근거
 
 단순히 판매 페이지의 모델명만으로 칩셋을 단정하지 말고, 다음 자료를 보관합니다.
@@ -43,8 +54,8 @@ USB descriptor와 전체 `dmesg`에는 serial number, MAC 주소 등 개인정�
 
 [Linus의 Linux Git 저장소](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/)
 또는 공식 GitHub 미러를 사용합니다. 질문에 제시된 `v7.3-rc1`은 특정 RC
-스냅샷이므로, 실제 제출 시점에는 최신 `master`에서 이미 같은 USB ID가 추가됐는지
-먼저 확인해야 합니다.
+스냅샷이며 이 장치 ID가 이미 들어 있습니다. 실제 제출 시점에도 최신 `master`와
+대상 배포판 트리에서 같은 USB ID가 존재하는지 먼저 확인해야 합니다.
 
 ```bash
 git clone https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
