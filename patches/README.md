@@ -31,3 +31,11 @@ git am /path/to/0001-Bluetooth-btusb-Add-support-for-Mercusys-MA530.patch
 `YOUR REAL NAME <you@example.com>`을 본인의 실명과 메일 주소로 바꾸고, DCO에
 동의할 수 있을 때만 본인의 `Signed-off-by`를 사용하십시오. 실제 검증 환경과
 결과도 커밋 메시지에 정확히 보완해야 합니다.
+
+이 패치는 커뮤니티 저장소의
+[`btusb-ma530-minimal.patch`](https://github.com/vcanonici/Mercusys-MA530-Ubuntu-Driver/blob/main/patches/btusb-ma530-minimal.patch)와
+[`btusb-ma530.patch`](https://github.com/vcanonici/Mercusys-MA530-Ubuntu-Driver/blob/main/patches/btusb-ma530.patch)를
+비교하여 정리했습니다. 전체 호환성 패치에 포함된 out-of-tree `Makefile` 변경,
+MA530 전용 로그, 그리고 다른 커널 API 변환은 MA530 USB ID를 upstream에 등록하는 데
+필요하지 않으므로 포함하지 않았습니다. 메인라인 제출용 패치는 장치 테이블 변경 하나로
+유지합니다.

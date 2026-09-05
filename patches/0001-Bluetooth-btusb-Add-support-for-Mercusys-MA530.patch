@@ -10,7 +10,15 @@ the Realtek firmware setup path, and discovery finds no devices.
 Add the device with the REALTEK and WIDEBAND_SPEECH flags. This makes
 btusb load rtl_bt/rtl8761bu_fw.bin and restores discovery.
 
-Tested on Mercusys MA530 with Ubuntu 24.04.
+Tested on a Mercusys MA530 (USB ID 2c4e:0115) with Ubuntu 24.04. The
+adapter loads rtl_bt/rtl8761bu_fw.bin and Bluetooth discovery works.
+
+The out-of-tree reference also carries build-system and API
+compatibility changes. Keep this upstream patch minimal and include
+only the MA530 device-table entry.
+
+Link: https://github.com/vcanonici/Mercusys-MA530-Ubuntu-Driver/blob/main/patches/btusb-ma530-minimal.patch
+Link: https://github.com/vcanonici/Mercusys-MA530-Ubuntu-Driver/blob/main/patches/btusb-ma530.patch
 
 Signed-off-by: YOUR REAL NAME <you@example.com>
 ---

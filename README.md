@@ -10,6 +10,26 @@
 > 로컬 검증 결과: `BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH` 플래그를
 > 지정하면 Ubuntu에서 펌웨어가 로드되고 주변 장치 검색이 동작함
 
+## 제품 정보
+
+<p align="center">
+  <img src="assets/mercusys-ma530.svg" width="760" alt="Mercusys MA530 Bluetooth 5.4 Nano USB Adapter 제품 안내 이미지">
+</p>
+
+> 위 이미지는 제품 식별을 돕기 위한 일러스트이며 실제 제품 사진은 아닙니다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 제품명(한국어) | 머큐시스 블루투스 5.4 나노 USB 어댑터 (model: MA530) |
+| 제품명(영문) | Mercusys Bluetooth 5.4 Nano USB Adapter (model: MA530) |
+| USB ID | `2c4e:0115` |
+| 칩셋 계열 | Realtek RTL8761BU / RTL8761BUV |
+| Linux 드라이버 경로 | `btusb` + `btrtl` |
+| 펌웨어 | `rtl_bt/rtl8761bu_fw.bin` (`rtl8761bu_fw`) |
+| 구매 참고 | [쿠팡 제품 페이지](https://link.coupang.com/a/gNgA990JfU), 사용자 제보 가격 5,250원 |
+
+가격과 판매 여부는 변동될 수 있으며 구매 링크는 기술 사양의 공식 근거가 아닙니다.
+
 이 저장소의 문서는 편의를 위한 안내서입니다. 실제로 upstream에 보내는 변경은
 별도의 Linux 커널 소스 트리에서 `drivers/bluetooth/btusb.c`에 작성해야 합니다.
 GitHub Pull Request는 일반적인 Linux 커널 패치 접수 방법이 아니며, 담당자와
