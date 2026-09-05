@@ -26,6 +26,38 @@ GitHub Pull Request는 일반적인 Linux 커널 패치 접수 방법이 아니�
 커널용 참고/백포트 패치입니다. 적용 대상, 자리표시자 교체 및 주의사항은
 [`patches/README.md`](patches/README.md)를 먼저 확인하십시오.
 
+### 이 저장소의 MA530 전용 코드
+
+Linux에서 MA530은 별도의 새로운 USB 전송 드라이버가 아니라 기존 `btusb`와
+`btrtl`을 사용합니다. 별도 드라이버를 중복 구현하면 upstream `btusb`와 장치
+binding이 충돌할 수 있으므로, 이 저장소는 다음의 최소 코드만 제공합니다.
+구성 방식은 커뮤니티의
+[`Mercusys-MA530-Ubuntu-Driver`](https://github.com/vcanonici/Mercusys-MA530-Ubuntu-Driver.git)를
+참고했지만, 이 저장소의 검사 및 적용 스크립트는 여기에서 독립적으로 구현했습니다.
+
+- [`patches/0001-Bluetooth-btusb-Add-support-for-Mercusys-MA530.patch`](patches/0001-Bluetooth-btusb-Add-support-for-Mercusys-MA530.patch):
+  Linux `v7.0`용 장치 ID 백포트
+- [`scripts/ma530-kernel-support.sh`](scripts/ma530-kernel-support.sh): 대상 커널의
+  MA530 지원 상태와 두 필수 플래그를 검사하고, 지원되지 않는 `v7.0` Git 트리에
+  백포트 패치를 안전하게 적용
+- [`tests/test-ma530-kernel-support.sh`](tests/test-ma530-kernel-support.sh): 미지원,
+  지원 및 중복 ID 사례를 검사하는 회귀 테스트
+
+```bash
+# 최신 또는 배포판 Linux 소스의 지원 상태 확인
+./scripts/ma530-kernel-support.sh check /path/to/linux
+
+# 항목이 없는 Linux v7.0 Git 소스에 제공 패치 적용
+./scripts/ma530-kernel-support.sh apply /path/to/linux-v7.0
+
+# 도구 회귀 테스트
+make test
+```
+
+최신 mainline에는 항목이 이미 존재하므로 `check`는 성공하면서 아무 코드도
+변경하지 않습니다. 즉, 현재 필요한 upstream 결과는 이미 달성되었으며 신규
+중복 패치를 보내거나 별도 DKMS 모듈로 최신 `btusb`를 교체할 필요가 없습니다.
+
 ## 1. 제출 전에 준비할 근거
 
 단순히 판매 페이지의 모델명만으로 칩셋을 단정하지 말고, 다음 자료를 보관합니다.
