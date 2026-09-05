@@ -294,6 +294,12 @@ git send-email \
 - [Linux Bluetooth maintainer tree](https://git.kernel.org/pub/scm/linux/kernel/git/bluetooth/bluetooth.git/)
 - [Kernel external module build documentation](https://docs.kernel.org/kbuild/modules.html)
 
+## Reference
+
+- [Ubuntu 24.04 LTS에서 Mercusys Bluetooth Adapter 드라이버 빌드 및 사용하는 방법](https://leemgs.mooo.com/open/moniwiki/wiki.php/Ubuntu24.04LTSMercucysIncBluetoothAdapter%28rtl8761bu_fw%29%EB%94%94%EB%B0%94%EC%9D%B4%EC%8A%A4%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84%EB%B9%8C%EB%93%9C/%EC%82%AC%EC%9A%A9%EB%B0%A9%EB%B2%95)
+- [Mercusys Bluetooth 5.4 Nano USB Adapter MA530 제품 페이지](https://link.coupang.com/a/gNgA990JfU)
+- [Linux kernel source — `v7.3-rc1`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/?h=v7.3-rc1)
+
 > 보안 주의: 공개된 access token은 즉시 폐기(revoke)하고 새로 발급해야 합니다.
 > 토큰을 문서, 커밋, 이슈 또는 채팅에 붙여 넣지 마십시오. Linux 커널 이메일 패치
 > 제출에는 GitHub access token이 필요하지 않습니다.
