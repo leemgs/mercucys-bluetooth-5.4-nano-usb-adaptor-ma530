@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="mercucys-bluetooth-5.4-nano-usb-adaptor-ma530 logo" width="100%">
+</p>
+
 # Mercusys MA530 (`2c4e:0115`) Linux 커널 패치 제출 가이드
 
 이 문서는 **Mercusys Bluetooth 5.4 Nano USB Adapter (MA530)** 를 Linux
