@@ -3,9 +3,8 @@
 
 set -euo pipefail
 
-readonly MA530_ID_REGEX='USB_DEVICE[[:space:]]*\([[:space:]]*0x2c4e[[:space:]]*,[[:space:]]*0x0115[[:space:]]*\)'
-readonly REALTEK_REGEX='BTUSB_REALTEK'
-readonly WBS_REGEX='BTUSB_WIDEBAND_SPEECH'
+readonly REALTEK_REGEX='(^|[^[:alnum:]_])BTUSB_REALTEK([^[:alnum:]_]|$)'
+readonly WBS_REGEX='(^|[^[:alnum:]_])BTUSB_WIDEBAND_SPEECH([^[:alnum:]_]|$)'
 
 usage() {
 	cat <<'EOF'
@@ -38,14 +37,46 @@ kernel_root() {
 matching_entry() {
 	local source="$1"
 
+	# Ignore C comments before splitting initializer entries at closing braces.
+	# Normalize line breaks so multiline USB_DEVICE macros are recognized.
 	awk '
-		/USB_DEVICE[[:space:]]*\([[:space:]]*0x2c4e[[:space:]]*,[[:space:]]*0x0115[[:space:]]*\)/ {
-			entry = $0
-			while (entry !~ /},/ && getline > 0)
-				entry = entry " " $0
-			print entry
+		{
+			line = $0
+			while (length(line)) {
+				if (in_comment) {
+					stop = index(line, "*/")
+					if (!stop) break
+					line = substr(line, stop + 2)
+					in_comment = 0
+				} else {
+					block = index(line, "/*")
+					single = index(line, "//")
+					if (single && (!block || single < block)) {
+						printf "%s", substr(line, 1, single - 1)
+						break
+					}
+					if (!block) {
+						printf "%s", line
+						break
+					}
+					printf "%s ", substr(line, 1, block - 1)
+					line = substr(line, block + 2)
+					in_comment = 1
+				}
+			}
+			printf "\n"
 		}
-	' "$source"
+	' "$source" | awk '
+		BEGIN { RS = "}" }
+		{
+			entry = $0
+			gsub(/[[:space:]]+/, " ", entry)
+			while (match(entry, /USB_DEVICE *\( *0[xX]2[cC]4[eE] *, *0[xX]0115 *\)/)) {
+				print substr(entry, RSTART)
+				entry = substr(entry, RSTART + RLENGTH)
+			}
+		}
+	'
 }
 
 check_support() {
@@ -53,7 +84,10 @@ check_support() {
 	root="$(kernel_root "$1")"
 	source="${root}/drivers/bluetooth/btusb.c"
 	entry="$(matching_entry "$source")"
-	count="$(printf '%s\n' "$entry" | grep -Ec "$MA530_ID_REGEX" || true)"
+	count=0
+	if [[ -n "$entry" ]]; then
+		count="$(printf '%s\n' "$entry" | awk 'END { print NR }')"
+	fi
 
 	if [[ "$count" -eq 0 ]]; then
 		printf 'unsupported: %s has no Mercusys MA530 (2c4e:0115) entry\n' "$source"
@@ -84,6 +118,8 @@ apply_patch() {
 		[[ "$rc" -eq 1 ]] || die "$output"
 	fi
 	[[ -f "$patch" ]] || die "patch file not found: ${patch}"
+	# git -C changes the working directory; resolve the caller-supplied path first.
+	patch="$(cd -- "$(dirname -- "$patch")" && pwd)/$(basename -- "$patch")"
 	command -v git >/dev/null 2>&1 || die "git is required"
 	git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
 		die "apply requires a Git Linux source tree"

@@ -53,4 +53,62 @@ set -e
 	exit 1
 }
 
+expect_status() {
+	local expected="$1" root="$2" rc=0
+	"$TOOL" check "$root" || rc=$?
+	[[ "$rc" -eq "$expected" ]] || {
+		echo "$root returned $rc, expected $expected" >&2
+		exit 1
+	}
+}
+
+make_tree commented
+cat >"${tmp}/commented/drivers/bluetooth/btusb.c" <<'EOF'
+/* { USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK |
+      BTUSB_WIDEBAND_SPEECH }, */
+static const struct usb_device_id quirks_table[] = {
+	// { USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH },
+	{ USB_DEVICE(0x2357, 0x0604), .driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH },
+};
+EOF
+expect_status 1 "${tmp}/commented"
+
+make_tree multiline
+cat >"${tmp}/multiline/drivers/bluetooth/btusb.c" <<'EOF'
+static const struct usb_device_id quirks_table[] = {
+	{ USB_DEVICE(
+		0x2C4E, 0x0115),
+		.driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH },
+};
+EOF
+expect_status 0 "${tmp}/multiline"
+
+make_tree missing_flags
+cat >"${tmp}/missing_flags/drivers/bluetooth/btusb.c" <<'EOF'
+static const struct usb_device_id quirks_table[] = {
+	{ USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK /* BTUSB_WIDEBAND_SPEECH */ },
+	{ USB_DEVICE(0x2357, 0x0604), .driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH },
+};
+EOF
+expect_status 2 "${tmp}/missing_flags"
+
+make_tree compact
+cat >"${tmp}/compact/drivers/bluetooth/btusb.c" <<'EOF'
+static const struct usb_device_id quirks_table[] = {
+	{ USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH }, { USB_DEVICE(0x2c4e, 0x0115), .driver_info = BTUSB_REALTEK | BTUSB_WIDEBAND_SPEECH },
+};
+EOF
+expect_status 2 "${tmp}/compact"
+
+# A custom patch path is relative to the caller, not the kernel Git tree.
+make_tree relative_patch
+cp "${tmp}/unsupported/drivers/bluetooth/btusb.c" "${tmp}/relative_patch/drivers/bluetooth/btusb.c"
+git -C "${tmp}/relative_patch" add drivers/bluetooth/btusb.c
+git -C "${tmp}/relative_patch" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
+cp "${tmp}/supported/drivers/bluetooth/btusb.c" "${tmp}/relative_patch/drivers/bluetooth/btusb.c"
+git -C "${tmp}/relative_patch" diff -- drivers/bluetooth/btusb.c >"${tmp}/custom.patch"
+git -C "${tmp}/relative_patch" restore drivers/bluetooth/btusb.c
+(cd "$tmp" && "$TOOL" apply relative_patch custom.patch)
+expect_status 0 "${tmp}/relative_patch"
+
 echo "All MA530 kernel support tests passed."

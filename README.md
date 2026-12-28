@@ -65,7 +65,7 @@ binding이 충돌할 수 있으므로, 이 저장소는 다음의 최소 코드�
   MA530 지원 상태와 두 필수 플래그를 검사하고, 지원되지 않는 `v7.0` Git 트리에
   백포트 패치를 안전하게 적용
 - [`tests/test-ma530-kernel-support.sh`](tests/test-ma530-kernel-support.sh): 미지원,
-  지원 및 중복 ID 사례를 검사하는 회귀 테스트
+  지원, 중복 ID, 주석 안의 ID, 여러 줄의 ID와 필수 플래그 누락 사례를 검사하는 회귀 테스트
 
 ```bash
 # 최신 또는 배포판 Linux 소스의 지원 상태 확인
@@ -74,8 +74,12 @@ binding이 충돌할 수 있으므로, 이 저장소는 다음의 최소 코드�
 # 항목이 없는 Linux v7.0 Git 소스에 제공 패치 적용
 ./scripts/ma530-kernel-support.sh apply /path/to/linux-v7.0
 
-# 도구 회귀 테스트
+# 도구 회귀 테스트(임시 Git 소스 트리)
 make test
+
+# Bash 문법 점검
+bash -n scripts/ma530-kernel-support.sh
+bash -n tests/test-ma530-kernel-support.sh
 ```
 
 최신 mainline에는 항목이 이미 존재하므로 `check`는 성공하면서 아무 코드도
