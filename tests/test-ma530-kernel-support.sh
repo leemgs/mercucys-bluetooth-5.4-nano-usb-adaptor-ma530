@@ -111,4 +111,24 @@ git -C "${tmp}/relative_patch" restore drivers/bluetooth/btusb.c
 (cd "$tmp" && "$TOOL" apply relative_patch custom.patch)
 expect_status 0 "${tmp}/relative_patch"
 
+# An invalid custom patch must not modify the real tree before validation.
+make_tree invalid_patch
+cp "${tmp}/unsupported/drivers/bluetooth/btusb.c" "${tmp}/invalid_patch/drivers/bluetooth/btusb.c"
+printf 'unchanged\n' >"${tmp}/invalid_patch/README"
+git -C "${tmp}/invalid_patch" add .
+git -C "${tmp}/invalid_patch" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
+printf '\n/* unrelated change */\n' >>"${tmp}/invalid_patch/drivers/bluetooth/btusb.c"
+git -C "${tmp}/invalid_patch" diff >"${tmp}/invalid.patch"
+git -C "${tmp}/invalid_patch" restore drivers/bluetooth/btusb.c
+rc=0
+"$TOOL" apply "${tmp}/invalid_patch" "${tmp}/invalid.patch" || rc=$?
+[[ "$rc" -eq 2 && -z "$(git -C "${tmp}/invalid_patch" status --porcelain)" ]]
+cp "${tmp}/supported/drivers/bluetooth/btusb.c" "${tmp}/invalid_patch/drivers/bluetooth/btusb.c"
+printf 'unrelated change\n' >>"${tmp}/invalid_patch/README"
+git -C "${tmp}/invalid_patch" diff >"${tmp}/multi-file.patch"
+git -C "${tmp}/invalid_patch" restore .
+rc=0
+"$TOOL" apply "${tmp}/invalid_patch" "${tmp}/multi-file.patch" || rc=$?
+[[ "$rc" -eq 2 && -z "$(git -C "${tmp}/invalid_patch" status --porcelain)" ]]
+
 echo "All MA530 kernel support tests passed."

@@ -102,8 +102,18 @@ check_support() {
 	printf 'supported: %s contains one MA530 Realtek wideband-speech entry\n' "$source"
 }
 
+validate_patch() (
+	local source="$1" patch="$2" tmp
+	tmp="$(mktemp -d)" || die "unable to create temporary validation tree"
+	trap 'rm -rf -- "$tmp"' EXIT
+	mkdir -p -- "$tmp/drivers/bluetooth"
+	cp -- "$source" "$tmp/drivers/bluetooth/btusb.c"
+	git -C "$tmp" apply "$patch" || die "patch could not be validated"
+	check_support "$tmp" >/dev/null || die "patch does not add valid MA530 support"
+)
+
 apply_patch() {
-	local root patch source script_dir repo_root output rc
+	local root patch source script_dir repo_root output rc stats
 	root="$(kernel_root "$1")"
 	script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 	repo_root="$(cd -- "${script_dir}/.." && pwd)"
@@ -125,8 +135,15 @@ apply_patch() {
 		die "apply requires a Git Linux source tree"
 	[[ -z "$(git -C "$root" status --short -- drivers/bluetooth/btusb.c)" ]] ||
 		die "btusb.c has uncommitted changes; refusing to apply"
+	[[ "$(git -C "$root" rev-parse --show-toplevel)" == "$root" ]] ||
+		die "apply requires the root of the Linux Git source tree"
+	stats="$(git -C "$root" apply --numstat "$patch")" ||
+		die "unable to inspect patch"
+	[[ "$stats" =~ ^[0-9]+$'\t'[0-9]+$'\t'drivers/bluetooth/btusb\.c$ ]] ||
+		die "patch must modify only drivers/bluetooth/btusb.c"
 	git -C "$root" apply --check "$patch" ||
 		die "patch does not apply cleanly; use a patch made for this kernel version"
+	validate_patch "$source" "$patch"
 	git -C "$root" apply "$patch"
 	check_support "$root"
 }

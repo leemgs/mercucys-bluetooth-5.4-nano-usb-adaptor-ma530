@@ -63,7 +63,8 @@ binding이 충돌할 수 있으므로, 이 저장소는 다음의 최소 코드�
   Linux `v7.0`용 장치 ID 백포트
 - [`scripts/ma530-kernel-support.sh`](scripts/ma530-kernel-support.sh): 대상 커널의
   MA530 지원 상태와 두 필수 플래그를 검사하고, 지원되지 않는 `v7.0` Git 트리에
-  백포트 패치를 안전하게 적용
+  백포트 패치를 안전하게 적용 (패치는 btusb.c만 변경해야 하며 임시 트리에서
+  MA530 지원을 먼저 검증)
 - [`tests/test-ma530-kernel-support.sh`](tests/test-ma530-kernel-support.sh): 미지원,
   지원, 중복 ID, 주석 안의 ID, 여러 줄의 ID와 필수 플래그 누락 사례를 검사하는 회귀 테스트
 
